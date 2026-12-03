@@ -1,0 +1,14 @@
+{
+  "archive": "sourcemod-dbi-postgresql-linux-x86.zip",
+  "files": {
+    "addons/sourcemod/extensions/dbi.pgsql.ext.so": ".build/dbi.pgsql.ext.so",
+    "README.md": "README.md",
+    "LICENSE": "LICENSE",
+    "NOTICES.md": "NOTICES.md",
+    "licenses/SourceMod.txt": "licenses/SourceMod.txt",
+    "licenses/SourcePawn.txt": "licenses/SourcePawn.txt",
+    "licenses/Metamod.txt": "licenses/Metamod.txt",
+    "licenses/PostgreSQL.txt": "licenses/PostgreSQL.txt",
+    "licenses/AMTL.txt": "licenses/AMTL.txt"
+  }
+}

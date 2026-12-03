@@ -1,0 +1,45 @@
+name: Linux x86
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runner:
+    runs-on: ubuntu-latest
+    outputs:
+      label: ${{ steps.select.outputs.label }}
+    steps:
+      - id: select
+        env:
+          RUNNER_LABEL: ${{ vars.L4D2_EXT_LINUX_RUNNER }}
+        run: |
+          [[ "$RUNNER_LABEL" =~ [^[:space:]] ]] || { echo "Configure L4D2_EXT_LINUX_RUNNER" >&2; exit 1; }
+          echo "label=$RUNNER_LABEL" >> "$GITHUB_OUTPUT"
+  build:
+    needs: runner
+    runs-on: ${{ needs.runner.outputs.label }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: make build-exts-linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pgsql-linux-x86
+          path: .build/dbi.pgsql.ext.so
+          include-hidden-files: true
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pgsql-linux-x86
+          path: .build
+      - run: make package-exts-linux && make validate-artifact-linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sourcemod-dbi-postgresql-linux-x86
+          path: dist/*.zip

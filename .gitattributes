@@ -1,0 +1,5 @@
+* text=auto
+*.sh text eol=lf
+# Patches carry upstream context lines; retain third-party license texts verbatim.
+*.patch -whitespace
+licenses/*.txt -whitespace

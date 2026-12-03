@@ -1,0 +1,47 @@
+--- a/pgsql/PgDriver.cpp
++++ b/pgsql/PgDriver.cpp
+@@ -93,34 +93,16 @@
+ 
+ PGconn *Connect(const DatabaseInfo *info, char *error, size_t maxlength)
+ {
+-	/* https://www.postgresql.org/docs/9.6/libpq-connect.html#LIBPQ-CONNSTRING */
+-	/* TODO: Switch to PQconnectdbParams to prevent escaping issues. */
+-	char *options = new char[1024];
+-	int offs = snprintf(options, 1024, "host='%s' dbname='%s'", info->host, info->database);
+-
+-	if (info->port > 0)
+-	{
+-		offs += snprintf(&options[offs], 1024 - offs, " port=%d", info->port);
+-	}
+-
+-	if (info->user[0] != '\0')
+-	{
+-		offs += snprintf(&options[offs], 1024 - offs, " user='%s'", info->user);
+-	}
+-	if (info->pass[0] != '\0')
+-	{
+-		offs += snprintf(&options[offs], 1024 - offs, " password='%s'", info->pass);
+-	}
+-
+-	if (info->maxTimeout > 0)
+-	{
+-		offs += snprintf(&options[offs], 1024 - offs, " connect_timeout=%d", info->maxTimeout);
+-	}
+-
+-	/* Make a connection to the database */
+-	PGconn *conn = PQconnectdb(options);
+-
+-	delete [] options;
++	// Keep credentials and database names separate from connection options.
++	char port[16], timeout[16];
++	snprintf(port, sizeof(port), "%d", info->port);
++	snprintf(timeout, sizeof(timeout), "%d", info->maxTimeout);
++	const char *keys[] = {"host", "dbname", "port", "user", "password",
++	                      "connect_timeout", "sslmode", NULL};
++	const char *values[] = {info->host, info->database, info->port > 0 ? port : NULL,
++	                        info->user, info->pass, info->maxTimeout > 0 ? timeout : NULL,
++	                        "verify-full", NULL};
++	PGconn *conn = PQconnectdbParams(keys, values, 0);
+ 
+ 	/* Check to see that the backend connection was successfully made */
+ 	if (PQstatus(conn) != CONNECTION_OK)
